@@ -2072,7 +2072,9 @@ def cut_serifs(fonts, plan: dict, reach: float, depth: float, head_drop: float, 
                 if head:
                     d = head_drop * (sw_ref * k if HEAD_BY_REACH else sw)
                     yq = y - d * (x1 - x0) / (ol + x1 - x0)
-                    corner.y = yq
+                    # the corner sits half the serif's thickness under the head's line, inside the head,
+                    # so no weight between two masters lifts it above the line as a kink
+                    corner.y = yq - 0.5 * t
                     tip, e, low = x0 - ol, SERIF_TIP * t, yq - t
                     bottom = y - d - e
                     shapes.append([(_side_x(lside, low), low, True), (_side_x(rside, low), low, True), (x1, y, True), (tip, y - d, True),
