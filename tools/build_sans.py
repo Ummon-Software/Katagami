@@ -2032,7 +2032,8 @@ def cut_serifs(fonts, plan: dict, reach: float, depth: float, head_drop: float, 
                     else:
                         lside = ((rc.x - sw, rc.y), (rc.x - sw, rc.y + 1000))
                 o = reach * width * k
-                spans.append([lside[0][0], rside[0][0], a.y, top, o if left else 0, o if right else 0, head, lc, o, lside, rside, left, right])
+                spans.append([lside[0][0], rside[0][0], a.y, top, o if left else 0, o if right else 0, head, lc, o, lside, rside, left, right,
+                              ((lc.x, lc.y), (lf.x, lf.y))])
             # serifs that face each other on one line share the counter between them
             for s1 in spans:
                 for s2 in spans:
@@ -2068,13 +2069,14 @@ def cut_serifs(fonts, plan: dict, reach: float, depth: float, head_drop: float, 
                         if edges and not all(e <= tip - ink_clear for e in edges):
                             sp[5] = min(sp[5], max(0.0, min(edges) - sp[1] - ink_clear))
             shapes = []
-            for x0, x1, y, top, ol, orr, head, corner, o, lside, rside, has_l, has_r in spans:
+            for x0, x1, y, top, ol, orr, head, corner, o, lside, rside, has_l, has_r, edge in spans:
                 if head:
                     d = head_drop * (sw_ref * k if HEAD_BY_REACH else sw)
                     yq = y - d * (x1 - x0) / (ol + x1 - x0)
-                    # the corner sits half the serif's thickness under the head's line, inside the head,
-                    # so no weight between two masters lifts it above the line as a kink
+                    # the corner slides down its stem's side to half the serif's thickness under the head's
+                    # line, inside the head, so no weight between two masters lifts it above the line as a kink
                     corner.y = yq - 0.5 * t
+                    corner.x = _side_x(edge, corner.y)
                     tip, e, low = x0 - ol, SERIF_TIP * t, yq - t
                     bottom = y - d - e
                     shapes.append([(_side_x(lside, low), low, True), (_side_x(rside, low), low, True), (x1, y, True), (tip, y - d, True),
